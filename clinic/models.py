@@ -99,7 +99,7 @@ class Appointment(models.Model):
                               default=AppointmentStatus.PENDING)
     reason = models.CharField(max_length=255, blank=True)
     notes = models.TextField(blank=True)
-    no_show_risk = models.PositiveIntegerField(default=0, help_text='AI-estimated no-show risk %')
+    no_show_risk = models.PositiveIntegerField(default=0, help_text='Estimated no-show risk %')
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

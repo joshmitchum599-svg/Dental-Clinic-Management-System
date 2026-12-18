@@ -1,8 +1,6 @@
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
-
-from .models import Gender, Role
+from django.contrib.auth.forms import AuthenticationForm
 
 User = get_user_model()
 
@@ -26,38 +24,12 @@ class BootstrapMixin:
                 widget.attrs['placeholder'] = field.label or name.replace('_', ' ').title()
 
 
-class SignUpForm(BootstrapMixin, UserCreationForm):
-    first_name = forms.CharField(max_length=50)
-    last_name = forms.CharField(max_length=50, required=False)
-    email = forms.EmailField()
-    phone = forms.CharField(max_length=20, required=False)
-
-    class Meta:
-        model = User
-        fields = ('username', 'first_name', 'last_name', 'email', 'phone',
-                  'password1', 'password2')
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._style()
-
-    def save(self, commit=True):
-        user = super().save(commit=False)
-        user.role = Role.PATIENT  # public sign-ups are always patients
-        user.email = self.cleaned_data['email']
-        user.first_name = self.cleaned_data['first_name']
-        user.last_name = self.cleaned_data.get('last_name', '')
-        user.phone = self.cleaned_data.get('phone') or '0000000000'
-        if commit:
-            user.save()
-        return user
-
-
 class LoginForm(BootstrapMixin, AuthenticationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._style()
-        self.fields['username'].widget.attrs['placeholder'] = 'Username'
+        self.fields['username'].label = 'Email or username'
+        self.fields['username'].widget.attrs['placeholder'] = 'Email or username'
         self.fields['password'].widget.attrs['placeholder'] = 'Password'
 
 

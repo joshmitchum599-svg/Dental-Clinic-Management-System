@@ -1,21 +1,25 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}Login · DentaCare{% endblock %}
+{% block title %}Login · {{ brand_name }}{% endblock %}
 
 {% block body %}
 <div class="auth-wrap">
   <div class="auth-side">
     <img src="{% static 'img/dc_tooth3d.png' %}" alt="" class="tooth-deco">
-    <a href="{% url 'pages:home' %}" class="d-flex align-items-center gap-2 text-white mb-5 text-decoration-none">
-      <span class="brand-badge" style="background:rgba(255,255,255,.2)"><i class="bi bi-hospital"></i></span>
-      <span class="brand text-white">DentaCare</span>
+    <a href="{% url 'accounts:login' %}" class="d-flex align-items-center gap-2 text-white mb-5 text-decoration-none">
+      {% if brand_logo %}
+        <img src="{{ brand_logo }}" alt="{{ brand_name }}" class="brand-badge" style="width:2.5rem;height:2.5rem;object-fit:contain;">
+      {% else %}
+        <span class="brand-badge" style="background:rgba(255,255,255,.2)"><i class="bi bi-hospital"></i></span>
+      {% endif %}
+      <span class="brand text-white">{{ brand_name }}</span>
     </a>
-    <h1 class="fw-bold display-6">Welcome back to your dental dashboard.</h1>
-    <p class="mt-3" style="opacity:.9; max-width:420px;">Manage appointments, treatments, prescriptions and bills — all with a smart AI assistant by your side.</p>
+    <h1 class="fw-bold display-6">Welcome to your dental clinic staff portal.</h1>
+    <p class="mt-3" style="opacity:.9; max-width:420px;">Manage appointments, treatments, prescriptions and billing from one secure workspace.</p>
     <div class="mt-4 d-flex flex-column gap-2">
-      <div><i class="bi bi-check-circle-fill me-2"></i> Role-based dashboards for every user</div>
+      <div><i class="bi bi-check-circle-fill me-2"></i> Role-based staff dashboards</div>
       <div><i class="bi bi-check-circle-fill me-2"></i> Interactive tooth charting</div>
-      <div><i class="bi bi-check-circle-fill me-2"></i> AI symptom checker & cost estimator</div>
+      <div><i class="bi bi-check-circle-fill me-2"></i> Integrated clinic management tools</div>
     </div>
   </div>
   <div class="auth-form">
@@ -30,7 +34,6 @@
         {% include 'partials/_form.html' with form=form %}
         <button class="btn-app w-100 justify-content-center" type="submit"><i class="bi bi-box-arrow-in-right"></i> Login</button>
       </form>
-      <p class="text-center muted mt-3">Don't have an account? <a href="{% url 'accounts:signup' %}" class="fw-bold">Sign up</a></p>
     </div>
   </div>
 </div>

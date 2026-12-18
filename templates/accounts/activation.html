@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}{% if setup_required %}Activate Software{% else %}Renew License{% endif %} · {{ brand_name }}{% endblock %}
+
+{% block body %}
+<div class="auth-wrap">
+  <div class="auth-side">
+    <span class="brand-badge mb-4" style="background:rgba(255,255,255,.2)"><i class="bi bi-shield-check"></i></span>
+    <h1 class="fw-bold display-6">{% if setup_required %}Activate Software &amp; Create Admin{% else %}Renew License{% endif %}</h1>
+    <p class="mt-3" style="opacity:.9; max-width:420px;">
+      {% if setup_required %}
+        Enter your clinic's license key and create the first administrator account.
+      {% else %}
+        This license has expired or is no longer valid. Enter a renewal key to restore access.
+      {% endif %}
+    </p>
+    <div class="mt-4"><i class="bi bi-wifi-off me-2"></i>License verification is offline for this installation.</div>
+  </div>
+  <div class="auth-form">
+    <div class="auth-card">
+      <div class="text-center mb-4">
+        <span class="brand-badge mx-auto mb-2"><i class="bi bi-key"></i></span>
+        <h3 class="fw-bold">{% if setup_required %}Software Activation{% else %}License Renewal{% endif %}</h3>
+        <p class="muted">Your license key is verified locally; no external license service is contacted.</p>
+      </div>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% include 'partials/_form.html' with form=form %}
+        <button class="btn-app w-100 justify-content-center" type="submit">
+          <i class="bi bi-shield-check"></i>
+          {% if setup_required %}Activate &amp; Create Admin{% else %}Renew License{% endif %}
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

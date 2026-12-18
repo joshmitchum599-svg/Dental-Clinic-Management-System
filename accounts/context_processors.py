@@ -1,8 +1,11 @@
-from .models import ROLE_THEMES, Role
+from .models import LicenseActivation, Role
 
 
 def theme_context(request):
     """Expose the active theme (based on the logged-in user's role) to templates."""
+    activation = LicenseActivation.objects.filter(pk=1).first()
+    brand_name = activation.business_name if activation and activation.business_name else 'DentaCare'
+    brand_logo = activation.logo.url if activation and activation.logo else ''
     user = getattr(request, 'user', None)
     if user is not None and user.is_authenticated:
         theme = user.theme
@@ -18,5 +21,6 @@ def theme_context(request):
     return {
         'active_theme': theme,
         'all_roles': Role,
-        'brand_name': 'DentaCare',
+        'brand_name': brand_name,
+        'brand_logo': brand_logo,
     }

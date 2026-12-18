@@ -1,4 +1,5 @@
 from django import template
+from django.conf import settings
 
 register = template.Library()
 
@@ -16,10 +17,11 @@ def get_item(mapping, key):
 
 @register.filter
 def currency(value):
+    currency_code = settings.CLINIC_CURRENCY
     try:
-        return f"₹{float(value):,.0f}"
+        return f"{currency_code} {float(value):,.0f}"
     except (TypeError, ValueError):
-        return f"₹{value}"
+        return f"{currency_code} {value}"
 
 
 @register.filter

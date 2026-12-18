@@ -1,5 +1,5 @@
 {% extends 'app_base.html' %}
-{% load static %}
+{% load clinic_extras static %}
 {% block page_title %}Dentist Workspace{% endblock %}
 {% block page_subtitle %}Clinical dashboard{% endblock %}
 
@@ -117,7 +117,7 @@
       <div class="d-flex align-items-center gap-3 py-2 border-bottom">
         <span class="feature-icon mb-0" style="width:40px;height:40px;font-size:1rem;"><i class="bi {{ t.service.icon|default:'bi-tooth' }}"></i></span>
         <div class="flex-grow-1"><div class="fw-bold small">{{ t.service.name|default:'Treatment' }}{% if t.tooth_number %} · Tooth #{{ t.tooth_number }}{% endif %}</div><div class="muted" style="font-size:.75rem;">{{ t.patient.display_name }} · {{ t.date|date:"d M" }}</div></div>
-        <div class="fw-bold small">₹{{ t.cost|floatformat:0 }}</div>
+        <div class="fw-bold small">{{ t.cost|currency }}</div>
       </div>
       {% empty %}<p class="muted small">No treatments recorded yet.</p>{% endfor %}
     </div>

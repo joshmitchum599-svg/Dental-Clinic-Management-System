@@ -1,4 +1,5 @@
 {% extends 'app_base.html' %}
+{% load clinic_extras %}
 {% block page_title %}Treatments{% endblock %}
 {% block page_subtitle %}Treatment records{% endblock %}
 
@@ -19,7 +20,7 @@
           <td>{% if t.dentist %}Dr. {{ t.dentist.display_name }}{% else %}—{% endif %}</td>
           <td>{% if t.tooth_number %}#{{ t.tooth_number }}{% else %}—{% endif %}</td>
           <td>{{ t.date|date:"d M Y" }}</td>
-          <td class="fw-bold">₹{{ t.cost }}</td>
+          <td class="fw-bold">{{ t.cost|currency }}</td>
           <td>{% if t.is_completed %}<span class="badge-app badge-success">Completed</span>{% else %}<span class="badge-app badge-warning">Ongoing</span>{% endif %}</td>
           {% if not user.is_patient %}
           <td class="text-end">

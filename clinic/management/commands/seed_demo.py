@@ -6,12 +6,12 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from aiassistant.engine import no_show_risk
 from clinic.models import (Appointment, AppointmentStatus, DoctorProfile,
                            InventoryItem, Invoice, InvoiceItem, PatientProfile,
                            Payment, PaymentMethod, Prescription,
                            PrescriptionItem, Review, Service, ToothCondition,
                            ToothRecord, TreatmentRecord)
+from clinic.no_show_risk import no_show_risk
 
 User = get_user_model()
 random.seed(42)

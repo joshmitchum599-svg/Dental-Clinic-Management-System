@@ -12,17 +12,24 @@ env/
 ENV/
 
 # ---- Django ----
-db.sqlite3
-db.sqlite3-journal
+*.backup
+db.sqlite3*
 *.log
 local_settings.py
 /staticfiles/
 /media/
+/build/
+/dist/
 
 # ---- Environment / secrets ----
 .env
 .env.*
 *.pem
+*.key
+*private*key*
+
+# Local license signing tools and keys are never shipped with the app.
+/tools/
 
 # ---- Report generation tooling (not part of the shipped project) ----
 _report_tools/

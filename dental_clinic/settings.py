@@ -4,15 +4,18 @@ Django settings for dental_clinic project.
 DentaCare - Dental Clinic Management System
 """
 
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+DESKTOP_MODE = os.environ.get('DENTACARE_DESKTOP') == '1'
+DATA_DIR = Path(os.environ.get('DENTACARE_DATA_DIR', BASE_DIR))
 
 SECRET_KEY = 'django-insecure-&&nxld253nd+=u)z9(s5!uxjszbiq%i6!hh4sf**wx3-*!5&@-'
 
-DEBUG = True
+DEBUG = not DESKTOP_MODE
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost'] if DESKTOP_MODE else ['*']
 
 
 INSTALLED_APPS = [
@@ -28,8 +31,6 @@ INSTALLED_APPS = [
     # Local apps
     'accounts',
     'clinic',
-    'pages',
-    'aiassistant',
     'manage_panel',
 ]
 
@@ -39,6 +40,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'accounts.middleware.LicenseActivationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -67,7 +69,7 @@ WSGI_APPLICATION = 'dental_clinic.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': DATA_DIR / 'db.sqlite3',
     }
 }
 
@@ -93,7 +95,7 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Media files (user uploads)
 MEDIA_URL = 'media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = Path(os.environ.get('DENTACARE_MEDIA_ROOT', DATA_DIR / 'media'))
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
@@ -103,9 +105,9 @@ AUTH_USER_MODEL = 'accounts.User'
 # Auth redirects
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'accounts:redirect_dashboard'
-LOGOUT_REDIRECT_URL = 'pages:home'
+LOGOUT_REDIRECT_URL = 'accounts:login'
 
 MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'
 
 # Currency used across the app
-CLINIC_CURRENCY = '₹'
+CLINIC_CURRENCY = 'KES'

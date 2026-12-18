@@ -7,8 +7,12 @@
     <div class="card-app">
       <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
         <div class="d-flex align-items-center gap-2">
-          <span class="brand-badge"><i class="bi bi-hospital"></i></span>
-          <div><h5 class="fw-bold mb-0">DentaCare Clinic</h5><div class="muted small">Smile Street, Dental City · 0000-000-0000</div></div>
+          {% if brand_logo %}
+            <img src="{{ brand_logo }}" alt="{{ brand_name }}" class="brand-badge" style="width:2.5rem;height:2.5rem;object-fit:contain;">
+          {% else %}
+            <span class="brand-badge"><i class="bi bi-hospital"></i></span>
+          {% endif %}
+          <h5 class="fw-bold mb-0">{{ brand_name }}</h5>
         </div>
         <div class="text-end"><div class="fw-bold">RX-{{ rx.id }}</div><div class="muted small">{{ rx.date|date:"d M Y" }}</div></div>
       </div>

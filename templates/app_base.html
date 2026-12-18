@@ -6,8 +6,12 @@
   <div class="sidebar-backdrop"></div>
   <aside class="sidebar">
     <a href="{% url 'accounts:redirect_dashboard' %}" class="brand">
-      <span class="brand-badge"><i class="bi bi-hospital"></i></span>
-      Denta<span class="text-gradient">Care</span>
+      {% if brand_logo %}
+        <img src="{{ brand_logo }}" alt="{{ brand_name }}" class="brand-badge" style="width:2.5rem;height:2.5rem;object-fit:contain;">
+      {% else %}
+        <span class="brand-badge"><i class="bi bi-hospital"></i></span>
+      {% endif %}
+      <span>{{ brand_name }}</span>
     </a>
     <span class="role-chip mb-3"><i class="bi {{ active_theme.icon }}"></i>{{ active_theme.label }}</span>
 
@@ -56,17 +60,11 @@
         <a class="side-link {% if 'invoice' in url_name %}active{% endif %}" href="{% url 'clinic:invoice_list' %}"><i class="bi bi-receipt"></i>Invoices</a>
       {% endif %}
 
-      <div class="side-section">AI Assistant</div>
-      <a class="side-link" href="{% url 'aiassistant:hub' %}"><i class="bi bi-robot"></i>AI Hub</a>
-      <a class="side-link" href="{% url 'aiassistant:symptom_checker' %}"><i class="bi bi-heart-pulse"></i>Symptom Checker</a>
-      <a class="side-link" href="{% url 'aiassistant:cost_estimator' %}"><i class="bi bi-calculator"></i>Cost Estimator</a>
-      <a class="side-link" href="{% url 'aiassistant:chatbot' %}"><i class="bi bi-chat-dots"></i>DentaBot</a>
       {% endwith %}
     </nav>
 
     <div class="mt-auto pt-3 border-top">
       <a class="side-link" href="{% url 'accounts:profile' %}"><i class="bi bi-person-gear"></i>My Profile</a>
-      <a class="side-link" href="{% url 'pages:home' %}"><i class="bi bi-globe"></i>Public Site</a>
       <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
         <button class="side-link w-100 border-0 bg-transparent" type="submit"><i class="bi bi-box-arrow-right"></i>Logout</button>
       </form>

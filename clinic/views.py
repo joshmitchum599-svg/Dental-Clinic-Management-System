@@ -9,7 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from accounts.decorators import role_required, staff_required
-from aiassistant.engine import no_show_risk, risk_band
+from .no_show_risk import no_show_risk, risk_band
 
 from . import analytics
 from .forms import (AppointmentForm, InventoryItemForm, InvoiceForm,

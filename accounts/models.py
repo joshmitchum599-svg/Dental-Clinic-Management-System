@@ -90,3 +90,10 @@ class User(AbstractUser):
 
     def __str__(self):
         return f"{self.display_name} ({self.get_role_display()})"
+
+
+class LicenseActivation(models.Model):
+    license_key = models.TextField()
+    business_name = models.CharField(max_length=150, blank=True, default='')
+    logo = models.ImageField(upload_to='clinic/logos/', blank=True)
+    activated_at = models.DateTimeField(auto_now=True)
