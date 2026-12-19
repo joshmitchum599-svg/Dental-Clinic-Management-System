@@ -6,7 +6,8 @@ from datetime import datetime, timedelta, timezone
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from cryptography.hazmat.primitives import serialization
@@ -116,6 +117,46 @@ class DesktopLauncherPathTests(TestCase):
             self.assertIsInstance(desktop_launcher.sys.stdout, io.StringIO)
             self.assertIs(desktop_launcher.sys.stdout, desktop_launcher.sys.stderr)
             self.addCleanup(desktop_launcher.sys.stdout.close)
+
+    def test_native_window_enables_downloads_and_uses_expected_size(self):
+        webview = SimpleNamespace(
+            settings={},
+            create_window=Mock(),
+            start=Mock(),
+        )
+        url = 'http://127.0.0.1:12345/'
+
+        with patch.dict('sys.modules', {'webview': webview}), \
+                patch('desktop_launcher.webbrowser.open') as open_browser:
+            self.assertTrue(desktop_launcher.open_native_window(url))
+
+        self.assertTrue(webview.settings['ALLOW_DOWNLOADS'])
+        webview.create_window.assert_called_once_with(
+            'DentaCare',
+            url,
+            width=1280,
+            height=800,
+            min_size=(1024, 700),
+            resizable=True,
+        )
+        webview.start.assert_called_once_with()
+        open_browser.assert_not_called()
+
+    def test_native_window_failure_falls_back_to_system_browser(self):
+        webview = SimpleNamespace(
+            settings={},
+            create_window=Mock(side_effect=RuntimeError('native UI unavailable')),
+            start=Mock(),
+        )
+        url = 'http://127.0.0.1:12345/'
+
+        with patch.dict('sys.modules', {'webview': webview}), \
+                patch('desktop_launcher.logging.exception'), \
+                patch('desktop_launcher.webbrowser.open') as open_browser:
+            self.assertFalse(desktop_launcher.open_native_window(url))
+
+        open_browser.assert_called_once_with(url)
+        webview.start.assert_not_called()
 
     def test_windows_uses_local_app_data(self):
         with patch.dict(

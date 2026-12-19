@@ -130,7 +130,7 @@ During initial activation, the clinic can set its business name and upload a log
 
 ### Desktop builds (Windows and macOS)
 
-The desktop launcher runs Django with Waitress on localhost and opens the portal in the default browser. It automatically applies migrations on startup. The SQLite database and uploaded files live outside the app bundle, under `%LOCALAPPDATA%/DentaCare` on Windows and `~/Library/Application Support/DentaCare` on macOS, so they persist across upgrades.
+The desktop launcher runs Django with Waitress on localhost and opens the portal in a native pywebview window (WebView2 on Windows and Cocoa WebKit on macOS), falling back to the default browser if native initialization fails. Calendar `.ics` downloads are enabled in the native window. It automatically applies migrations on startup. The SQLite database and uploaded files live outside the app bundle, under `%LOCALAPPDATA%/DentaCare` on Windows and `~/Library/Application Support/DentaCare` on macOS, so they persist across upgrades.
 
 GitHub Actions builds a Windows `.zip` and macOS `.dmg` when manually triggered or when a `v*` tag is pushed. Download the artifacts from the workflow run. macOS builds are unsigned; Gatekeeper may require approval before opening the app.
 

@@ -3,3 +3,4 @@ Pillow>=10.0
 python-dateutil>=2.9
 cryptography>=45.0,<46
 waitress>=3.0,<4
+pywebview>=5.4,<7

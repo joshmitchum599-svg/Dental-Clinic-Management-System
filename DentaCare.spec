@@ -8,8 +8,17 @@ datas = [
     (str(ROOT / 'templates'), 'templates'),
     (str(ROOT / 'static'), 'static'),
 ]
+hiddenimports = ['webview']
+if sys.platform == 'darwin':
+    hiddenimports.append('webview.platforms.cocoa')
+elif sys.platform == 'win32':
+    hiddenimports.extend([
+        'webview.platforms.win32',
+        'webview.platforms.winforms',
+        'webview.platforms.edgechromium',
+        'webview.platforms.mshtml',
+    ])
 
-hiddenimports = []
 hiddenimports.extend([
     'dental_clinic.settings',
     'dental_clinic.urls',

@@ -108,6 +108,27 @@ def wait_until_ready(server_thread, server_errors, url, timeout=30):
     raise TimeoutError('The desktop web server did not become ready in time.')
 
 
+def open_native_window(url):
+    try:
+        import webview
+
+        webview.settings['ALLOW_DOWNLOADS'] = True
+        webview.create_window(
+            'DentaCare',
+            url,
+            width=1280,
+            height=800,
+            min_size=(1024, 700),
+            resizable=True,
+        )
+        webview.start()
+        return True
+    except Exception:
+        logging.exception('Could not initialize the DentaCare native window.')
+        webbrowser.open(url)
+        return False
+
+
 def main():
     data_directory = prepare_runtime()
     logging.basicConfig(
@@ -136,8 +157,11 @@ def main():
         server_thread = threading.Thread(target=run_server, name='dentacare-server', daemon=True)
         server_thread.start()
         wait_until_ready(server_thread, server_errors, url)
-        webbrowser.open_new_tab(url)
         logging.info('DentaCare is running at %s', url)
+
+        if open_native_window(url):
+            logging.info('DentaCare native window closed.')
+            return
 
         while server_thread.is_alive():
             server_thread.join(timeout=1)
