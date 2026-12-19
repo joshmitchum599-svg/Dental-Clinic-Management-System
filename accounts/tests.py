@@ -1,4 +1,5 @@
 import base64
+import io
 import json
 import os
 from datetime import datetime, timedelta, timezone
@@ -91,6 +92,31 @@ class InternalPortalTests(TestCase):
 
 
 class DesktopLauncherPathTests(TestCase):
+    def test_apply_migrations_redirects_missing_standard_streams(self):
+        with TemporaryDirectory() as data_directory:
+            with patch.object(desktop_launcher, '_stdio_log_file', None), \
+                    patch.dict(os.environ, {'DENTACARE_DATA_DIR': data_directory}), \
+                    patch('desktop_launcher.sys.stdout', None), \
+                    patch('desktop_launcher.sys.stderr', None):
+                desktop_launcher.apply_migrations()
+
+                self.assertIsNotNone(desktop_launcher.sys.stdout)
+                self.assertIs(desktop_launcher.sys.stdout, desktop_launcher.sys.stderr)
+                self.addCleanup(desktop_launcher.sys.stdout.close)
+
+            self.assertTrue((Path(data_directory) / 'dentacare.log').is_file())
+
+    def test_missing_standard_streams_fall_back_to_string_io(self):
+        with patch.object(desktop_launcher, '_stdio_log_file', None), \
+                patch('desktop_launcher.Path.open', side_effect=OSError('unavailable')), \
+                patch('desktop_launcher.sys.stdout', None), \
+                patch('desktop_launcher.sys.stderr', None):
+            desktop_launcher._redirect_missing_stdio()
+
+            self.assertIsInstance(desktop_launcher.sys.stdout, io.StringIO)
+            self.assertIs(desktop_launcher.sys.stdout, desktop_launcher.sys.stderr)
+            self.addCleanup(desktop_launcher.sys.stdout.close)
+
     def test_windows_uses_local_app_data(self):
         with patch.dict(
             os.environ,

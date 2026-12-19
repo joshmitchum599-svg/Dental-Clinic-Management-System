@@ -1,5 +1,6 @@
-import os
+import io
 import logging
+import os
 import socket
 import sys
 import threading
@@ -11,6 +12,7 @@ from pathlib import Path
 
 
 HOST = '127.0.0.1'
+_stdio_log_file = None
 
 
 def get_data_directory():
@@ -31,6 +33,31 @@ def get_data_directory():
     return Path(base_directory) / 'DentaCare'
 
 
+def _redirect_missing_stdio():
+    global _stdio_log_file
+
+    missing_streams = [
+        stream_name
+        for stream_name in ('stdout', 'stderr')
+        if getattr(sys, stream_name) is None
+    ]
+    if not missing_streams:
+        return
+
+    try:
+        log_path = get_data_directory() / 'dentacare.log'
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        _stdio_log_file = log_path.open('a', encoding='utf-8', buffering=1)
+    except OSError:
+        _stdio_log_file = io.StringIO()
+
+    for stream_name in missing_streams:
+        setattr(sys, stream_name, _stdio_log_file)
+
+
+_redirect_missing_stdio()
+
+
 def prepare_runtime():
     data_directory = get_data_directory()
     media_directory = data_directory / 'media'
@@ -43,11 +70,19 @@ def prepare_runtime():
 
 
 def apply_migrations():
+    _redirect_missing_stdio()
+
     import django
     from django.core.management import call_command
 
     django.setup()
-    call_command('migrate', interactive=False)
+    call_command(
+        'migrate',
+        interactive=False,
+        verbosity=0,
+        stdout=sys.stdout,
+        stderr=sys.stderr,
+    )
 
 
 def find_available_port():
