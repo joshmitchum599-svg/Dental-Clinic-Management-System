@@ -13,6 +13,7 @@
         <div class="text-end">
           <div class="fw-bold fs-5">{{ appt.date|date:"d M Y" }}</div>
           <div class="muted">{{ appt.time|time:"g:i A" }}</div>
+          <div class="mt-2">{% include 'clinic/_appointment_calendar_link.html' with appointment=appt %}</div>
         </div>
       </div>
       <hr>

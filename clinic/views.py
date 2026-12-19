@@ -5,10 +5,13 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q, Sum
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from accounts.decorators import role_required, staff_required
+from accounts.models import LicenseActivation
+from .ical import build_appointment_calendar
 from .no_show_risk import no_show_risk, risk_band
 
 from . import analytics
@@ -123,6 +126,60 @@ def appointment_list(request):
     })
 
 
+def _get_appointment_for_user(pk, user):
+    appointment = get_object_or_404(
+        Appointment.objects.select_related('patient', 'dentist', 'service'), pk=pk
+    )
+    if user.is_patient() and appointment.patient_id != user.id:
+        raise PermissionDenied
+    if user.is_dentist() and appointment.dentist_id != user.id:
+        raise PermissionDenied
+    return appointment
+
+
+def _calendar_response(appointments, filename):
+    clinic_name = (
+        LicenseActivation.objects.filter(pk=1)
+        .values_list('business_name', flat=True)
+        .first()
+        or 'DentaCare'
+    )
+    response = HttpResponse(
+        build_appointment_calendar(appointments, clinic_name),
+        content_type='text/calendar; charset=utf-8',
+    )
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    response['Cache-Control'] = 'private, no-store'
+    return response
+
+
+@login_required
+def appointment_calendar(request, pk):
+    appointment = _get_appointment_for_user(pk, request.user)
+    return _calendar_response([appointment], f'appointment-{appointment.pk}.ics')
+
+
+@staff_required
+def appointment_schedule_calendar(request):
+    user = request.user
+    now = timezone.localtime()
+    appointments = Appointment.objects.select_related(
+        'patient', 'dentist', 'service'
+    ).filter(
+        status__in=(AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED),
+    ).filter(
+        Q(date__gt=now.date()) |
+        Q(date=now.date(), time__gt=now.time())
+    )
+    if user.is_dentist() and not user.is_admin():
+        appointments = appointments.filter(dentist=user)
+    appointments = appointments.order_by('date', 'time', 'pk')
+    return _calendar_response(
+        appointments,
+        f'dentacare-schedule-{now:%Y%m%d}.ics',
+    )
+
+
 @login_required
 def appointment_create(request):
     user = request.user
@@ -165,13 +222,7 @@ def appointment_update(request, pk):
 
 @login_required
 def appointment_detail(request, pk):
-    appt = get_object_or_404(
-        Appointment.objects.select_related('patient', 'dentist', 'service'), pk=pk)
-    user = request.user
-    if user.is_patient() and appt.patient_id != user.id:
-        raise PermissionDenied
-    if user.is_dentist() and appt.dentist_id != user.id:
-        raise PermissionDenied
+    appt = _get_appointment_for_user(pk, request.user)
     band, color = risk_band(appt.no_show_risk)
     return render(request, 'clinic/appointment_detail.html',
                   {'appt': appt, 'risk_band': band, 'risk_color': color})

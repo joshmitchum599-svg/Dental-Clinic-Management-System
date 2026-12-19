@@ -38,7 +38,10 @@
 <div class="row g-4">
   <div class="col-lg-6">
     <div class="card-app">
-      <h6 class="fw-bold mb-3"><i class="bi bi-calendar-day text-gradient"></i> Today's Appointments</h6>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h6 class="fw-bold mb-0"><i class="bi bi-calendar-day text-gradient"></i> Today's Appointments</h6>
+        {% include 'clinic/_schedule_export_button.html' %}
+      </div>
       {% if today_appointments %}
       <table class="table-app">
         <thead><tr><th>Time</th><th>Patient</th><th>Dentist</th><th></th></tr></thead>
@@ -51,6 +54,7 @@
             <td class="text-end">
               <a href="{% url 'clinic:appointment_set_status' a.pk 'confirmed' %}" class="btn-soft" title="Confirm"><i class="bi bi-check2"></i></a>
               <a href="{% url 'clinic:appointment_detail' a.pk %}" class="btn-soft"><i class="bi bi-eye"></i></a>
+              {% include 'clinic/_appointment_calendar_link.html' with appointment=a %}
             </td>
           </tr>
           {% endfor %}
@@ -66,6 +70,7 @@
       <div class="d-flex align-items-center gap-3 py-2 border-bottom">
         <div class="avatar" style="width:36px;height:36px;font-size:.8rem;">{{ a.patient.initials }}</div>
         <div class="flex-grow-1"><div class="fw-bold small">{{ a.patient.display_name }}</div><div class="muted" style="font-size:.75rem;">{{ a.date|date:"d M" }} · {{ a.time|time:"g:i A" }} · {{ a.service.name|default:"General" }}</div></div>
+        {% include 'clinic/_appointment_calendar_link.html' with appointment=a %}
         <a href="{% url 'clinic:appointment_set_status' a.pk 'confirmed' %}" class="btn-soft"><i class="bi bi-check2"></i> Confirm</a>
       </div>
       {% empty %}<p class="muted small">No pending requests. 🎉</p>{% endfor %}

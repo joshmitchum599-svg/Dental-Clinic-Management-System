@@ -53,6 +53,7 @@
             <td>{{ a.service.name|default:"General" }}</td>
             <td><span class="badge-app badge-{{ a.status_color }}">{{ a.get_status_display }}</span></td>
             <td class="text-end">
+              {% include 'clinic/_appointment_calendar_link.html' with appointment=a %}
               <a href="{% url 'clinic:appointment_detail' a.pk %}" class="btn-soft"><i class="bi bi-eye"></i></a>
               <a href="{% url 'clinic:appointment_cancel' a.pk %}" class="btn-soft"><i class="bi bi-x-lg"></i></a>
             </td>

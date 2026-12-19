@@ -26,6 +26,7 @@ A comprehensive, production-quality **Dental Clinic Management System** built wi
 
 - **Role-based dashboards** — a distinct theme, layout and permission set for Admin, Dentist, Receptionist and Patient.
 - **Appointment management** — booking, status tracking (Pending / Confirmed / Completed / Cancelled / No‑Show) and no‑show risk scores.
+- **iCalendar exports** — download individual appointments or role-scoped upcoming schedules with 30-minute reminders; import `.ics` files into Google Calendar, Apple Calendar, or Outlook. Google Calendar users can enable "Daily Agenda" emails for morning summaries.
 - **Interactive tooth chart** — a 32‑tooth (universal numbering) chart with six condition types per patient.
 - **Clinical records** — treatments linked to patient, service, tooth and cost.
 - **Digital prescriptions** — multi-item prescriptions with a printable view.

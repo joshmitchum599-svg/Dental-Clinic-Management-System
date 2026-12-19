@@ -12,6 +12,10 @@ urlpatterns = [
 
     # Appointments
     path('appointments/', views.appointment_list, name='appointment_list'),
+    path('appointments/calendar.ics', views.appointment_schedule_calendar,
+         name='appointment_schedule_calendar'),
+    path('appointments/<int:pk>/calendar.ics', views.appointment_calendar,
+         name='appointment_calendar'),
     path('appointments/new/', views.appointment_create, name='appointment_create'),
     path('appointments/<int:pk>/', views.appointment_detail, name='appointment_detail'),
     path('appointments/<int:pk>/edit/', views.appointment_update, name='appointment_update'),

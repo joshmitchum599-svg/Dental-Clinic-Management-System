@@ -64,7 +64,10 @@
     <div class="card-app">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h6 class="fw-bold mb-0"><i class="bi bi-calendar-day text-gradient"></i> Today's Schedule</h6>
-        <a href="{% url 'clinic:appointment_list' %}" class="btn-soft">All</a>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          {% include 'clinic/_schedule_export_button.html' %}
+          <a href="{% url 'clinic:appointment_list' %}" class="btn-soft">All</a>
+        </div>
       </div>
       {% if today_appointments %}
       <table class="table-app">
@@ -76,7 +79,10 @@
             <td><div class="d-flex align-items-center gap-2"><div class="avatar" style="width:32px;height:32px;font-size:.72rem;">{{ a.patient.initials }}</div>{{ a.patient.display_name }}</div></td>
             <td><i class="bi {{ a.service.icon|default:'bi-tooth' }} text-gradient me-1"></i>{{ a.service.name|default:"—" }}</td>
             <td><span class="badge-app badge-{{ a.status_color }}">{{ a.get_status_display }}</span></td>
-            <td class="text-end"><a href="{% url 'clinic:appointment_set_status' a.pk 'completed' %}" class="btn-soft" title="Mark completed"><i class="bi bi-check2-circle"></i></a></td>
+            <td class="text-end">
+              {% include 'clinic/_appointment_calendar_link.html' with appointment=a %}
+              <a href="{% url 'clinic:appointment_set_status' a.pk 'completed' %}" class="btn-soft" title="Mark completed"><i class="bi bi-check2-circle"></i></a>
+            </td>
           </tr>
           {% endfor %}
         </tbody>
